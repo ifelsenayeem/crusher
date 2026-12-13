@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A1 Sales</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23c2410c'/><text x='16' y='22' font-size='15' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'>A1</text></svg>">
+</head>
+<body>
+
+<section id="login" class="login" hidden>
+  <form id="login-form" class="login-card">
+    <div class="brand"><span class="mark">A1</span> Sand Crusher · Sales</div>
+    <label>Username<input name="username" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit" class="btn primary">Log in</button>
+    <p class="err" id="login-err"></p>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand"><span class="mark">A1</span> Sales</div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="dashboard" class="on">Dashboard</button>
+      <button data-tab="checking">Needs checking <span class="badge" id="badge-issues" hidden></span></button>
+      <button data-tab="tickets">Tickets</button>
+      <button data-tab="days">Days</button>
+      <button data-tab="uploads">Upload</button>
+    </nav>
+    <div class="who"><span id="who"></span> <button class="link" id="logout">Log out</button></div>
+  </header>
+
+  <div class="range" id="range">
+    <select id="month" aria-label="Month"></select>
+    <label>From <input type="date" id="from"></label>
+    <label>To <input type="date" id="to"></label>
+    <a class="btn" id="export" href="#">Download Excel</a>
+  </div>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section data-page="dashboard">
+      <div class="kpis">
+        <div class="kpi"><span>Tonnes sold</span><b id="k-tonnes">–</b><small id="k-trips"></small></div>
+        <div class="kpi"><span>Average per day</span><b id="k-avg">–</b><small id="k-days"></small></div>
+        <div class="kpi"><span>Cash sales</span><b id="k-cash">–</b><small id="k-cash-t"></small></div>
+        <div class="kpi"><span>Credit sales</span><b id="k-credit">–</b><small>tonnes, billed to account</small></div>
+        <div class="kpi"><span>Internal movements</span><b id="k-int">–</b><small>boulders, test weighs, cancelled · not in sales</small></div>
+        <div class="kpi warn" id="k-issues-card"><span>Needs checking</span><b id="k-issues">–</b><small>differences between the two reports</small></div>
+      </div>
+      <p class="note" id="est-note" hidden></p>
+
+      <div class="card">
+        <h2>Tonnes sold per day</h2>
+        <div class="chart tall"><canvas id="c-daily"></canvas></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2>By product</h2><div class="chart"><canvas id="c-product"></canvas></div></div>
+        <div class="card"><h2>By customer</h2><div class="chart"><canvas id="c-customer"></canvas></div></div>
+        <div class="card"><h2>By transporter</h2><div class="chart"><canvas id="c-transporter"></canvas></div></div>
+        <div class="card"><h2>Day vs night shift</h2><div class="chart"><canvas id="c-shift"></canvas></div></div>
+        <div class="card"><h2>Top destinations</h2><div class="chart"><canvas id="c-dest"></canvas></div></div>
+        <div class="card"><h2>Busiest vehicles</h2><div class="tw"><table><thead><tr><th>Vehicle</th><th class="n">Trips</th><th class="n">Tonnes</th></tr></thead><tbody id="t-vehicles"></tbody></table></div></div>
+      </div>
+    </section>
+
+    <!-- NEEDS CHECKING -->
+    <section data-page="checking" hidden>
+      <div class="card">
+        <h2>Differences between the clerk's sheet and the weighbridge software</h2>
+        <p class="muted">Pick the right value for each one. The dashboard uses your choice from then on. By default the dashboard uses the clerk's sheet for names, vehicle and product, and the software for tonnes.</p>
+        <div id="issue-list" class="issues"></div>
+      </div>
+      <div class="card">
+        <h2>Already checked</h2>
+        <div class="tw"><table><thead><tr><th>Ticket</th><th>Date</th><th>What</th><th>Value used</th><th>By</th><th></th></tr></thead><tbody id="t-resolved"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- TICKETS -->
+    <section data-page="tickets" hidden>
+      <div class="card">
+        <div class="toolbar">
+          <input type="search" id="q" placeholder="Search ticket, customer, vehicle, invoice…">
+          <select id="cat"><option value="sale">Sales</option><option value="internal">Internal movements</option><option value="">All</option></select>
+          <span class="muted" id="t-count"></span>
+        </div>
+        <div class="tw"><table class="wide"><thead><tr>
+          <th>Ticket</th><th>Date</th><th>Time</th><th>Shift</th><th>Customer</th><th>Product</th><th class="n">Tonnes</th>
+          <th>Vehicle</th><th>Transporter</th><th>Destination</th><th>Pay</th><th class="n">Cash ₹</th><th>Invoice</th><th>Reports</th>
+        </tr></thead><tbody id="t-tickets"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- DAYS -->
+    <section data-page="days" hidden>
+      <div class="card">
+        <h2>Which reports are loaded for each day</h2>
+        <p class="muted">Every day should have both the clerk's sheet and the weighbridge software report. Tickets that only appear in the monthly software report get an estimated date.</p>
+        <div class="tw"><table><thead><tr><th>Date</th><th>Clerk sheet</th><th>Software report</th><th class="n">Trips</th><th class="n">Tonnes</th><th>Notes</th></tr></thead><tbody id="t-days"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- UPLOADS -->
+    <section data-page="uploads" hidden>
+      <div class="card">
+        <h2>Upload sales PDFs</h2>
+        <label class="drop" id="drop">
+          <input type="file" id="file-input" multiple accept=".pdf,.zip,application/pdf,application/zip">
+          <b>Drop PDFs here, or tap to choose</b>
+          <span>The daily sales sheet, the weighbridge software report, the monthly report, or a whole WhatsApp export (.zip). File names don't matter. Re-uploading a day replaces it.</span>
+        </label>
+        <div id="upload-result"></div>
+      </div>
+      <div class="card">
+        <h2>Uploaded files</h2>
+        <div class="tw"><table class="wide"><thead><tr><th>Report date</th><th>Type</th><th>File</th><th class="n">Rows</th><th class="n">Tonnes</th><th>Check</th><th>Status</th><th>Uploaded</th><th></th></tr></thead><tbody id="t-files"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/static/chart.umd.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

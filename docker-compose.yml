@@ -1,0 +1,10 @@
+services:
+  a1sales:
+    build: .
+    container_name: a1sales
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/data          # database + every uploaded PDF live here: back this folder up
+    ports:
+      - "127.0.0.1:8000:8000" # only reachable through the web server (Caddy/Nginx) in front

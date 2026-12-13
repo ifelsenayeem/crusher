@@ -1,0 +1,7 @@
+# Point a domain (e.g. sales.yourcompany.in) at the server's IP, then:
+sales.yourcompany.in {
+    request_body {
+        max_size 200MB
+    }
+    reverse_proxy 127.0.0.1:8000
+}
